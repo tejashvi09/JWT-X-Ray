@@ -57,6 +57,7 @@
   "author": "Tejashvi Tiwari",
   "homepage": "https://tejashvi09.github.io/jwt-x-ray/",
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "typescript": "^5.6.0"
   }
 }
