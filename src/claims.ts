@@ -38,7 +38,7 @@ const SECONDS = {
 /** "in 3 days", "5 minutes ago", "just now". */
 export function relativeTime(targetSec: number, nowSec: number): string {
   const diff = targetSec - nowSec;
-  const ahead = diff >= 0;
+  const ahead = diff > 0; // exactly-now counts as "just now", not the future
   const abs = Math.abs(diff);
   let text: string;
   if (abs < 45) text = "a few seconds";

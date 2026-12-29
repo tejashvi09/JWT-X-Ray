@@ -41,4 +41,5 @@ test("warns when a time claim isn't a number", () => {
 test("relativeTime reads naturally in both directions", () => {
   assert.equal(relativeTime(nowSec + 3 * 86400, nowSec), "in 3 days");
   assert.equal(relativeTime(nowSec - 5 * 60, nowSec), "5 minutes ago");
+  assert.equal(relativeTime(nowSec, nowSec), "just now");
 });
