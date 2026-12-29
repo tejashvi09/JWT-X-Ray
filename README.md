@@ -44,15 +44,30 @@ Give it the secret and it verifies an **HS256/384/512** signature (with a consta
 
 ## Command line
 
-```bash
-npm install
-npm run build
+No install needed — run it straight from npm:
 
-node dist/cli.js <token>              # decode and inspect
-echo "$TOKEN" | node dist/cli.js -    # read from stdin
-node dist/cli.js <token> --secret s   # also check an HS signature
-node dist/cli.js <token> --crack      # try common secrets
-node dist/cli.js <token> --json       # machine-readable output
+```bash
+npx jwt-x-ray <token>                 # decode and inspect
+echo "$TOKEN" | npx jwt-x-ray -       # read from stdin
+npx jwt-x-ray <token> --secret s      # also check an HS signature
+npx jwt-x-ray <token> --crack         # try common secrets
+npx jwt-x-ray <token> --json          # machine-readable output
+```
+
+Or install it, as a global command or a project dev dependency:
+
+```bash
+npm install -g jwt-x-ray    # then: jwt-x-ray <token>
+npm install -D jwt-x-ray    # for use in CI (see below)
+```
+
+### Use it as a library
+
+```js
+import { decodeToken, inspect, verifyHs, signHs } from "jwt-x-ray";
+
+const token = decodeToken(raw);
+const { findings, worst } = inspect(token);
 ```
 
 ### Fail a pipeline on an unsafe token
@@ -60,7 +75,7 @@ node dist/cli.js <token> --json       # machine-readable output
 `--min <severity>` exits non-zero when the worst finding is that bad or worse, so a token that has slipped to an unsafe setting can break the build:
 
 ```yaml
-- run: node dist/cli.js "$TEST_TOKEN" --min high
+- run: npx jwt-x-ray "$TEST_TOKEN" --min high
 ```
 
 ## How it works
