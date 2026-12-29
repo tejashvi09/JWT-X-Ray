@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT X-ray — see inside a JSON Web Token</title>
+<meta name="description" content="Paste a JSON Web Token to decode it, read its claims in plain English, and spot the mistakes that make it unsafe. Runs entirely in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>JWT <span>X-ray</span></h1>
+    <p class="tag">Paste a token. See what's inside it, and what's wrong with it.</p>
+    <p class="privacy">Everything runs in your browser. The token never leaves this page.</p>
+  </header>
+
+  <section class="input-card">
+    <label for="token">JSON Web Token</label>
+    <textarea id="token" spellcheck="false" autocomplete="off" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiO…"></textarea>
+    <div class="samples">
+      <span>Try one:</span>
+      <button type="button" data-sample="none">alg:none forgery</button>
+      <button type="button" data-sample="weak">weak secret</button>
+      <button type="button" data-sample="good">a healthy token</button>
+      <button type="button" class="ghost" id="clear">clear</button>
+    </div>
+  </section>
+
+  <p id="error" class="error" hidden></p>
+
+  <section id="results" hidden>
+    <div class="grid">
+      <div class="panel">
+        <h2>Header</h2>
+        <pre id="header"></pre>
+      </div>
+      <div class="panel">
+        <h2>Claims</h2>
+        <div id="claims"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Findings <span id="worst" class="worst"></span></h2>
+      <div id="findings"></div>
+    </div>
+
+    <div class="panel sig">
+      <h2>Signature</h2>
+      <p class="sig-help">A JWT is signed, not encrypted — anyone can read it. The signature is what proves it wasn't changed. For an HS256/384/512 token you can check it here.</p>
+      <div class="sig-row">
+        <input type="text" id="secret" placeholder="HMAC secret to check against" autocomplete="off" spellcheck="false">
+        <button type="button" id="verify">Check signature</button>
+        <button type="button" id="crack" class="ghost">Try common secrets</button>
+      </div>
+      <p id="sig-result" class="sig-result" hidden></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Build #002 of <a href="https://tejashvitiwari.com/builds/">100 Builds</a> · <a href="https://github.com/tejashvi09/jwt-x-ray">source on GitHub</a></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
