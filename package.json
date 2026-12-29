@@ -1,16 +1,33 @@
 {
   "name": "jwt-x-ray",
-  "version": "0.1.0",
-  "description": "Decode, inspect and verify JSON Web Tokens, and flag the mistakes that make them unsafe.",
+  "version": "1.0.0",
+  "description": "Decode, inspect and verify JSON Web Tokens, and flag the mistakes that make them unsafe. Runs in the browser, on the command line, and in CI.",
   "type": "module",
-  "bin": {
-    "jwt-x-ray": "./dist/cli.js"
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
   },
+  "bin": {
+    "jwt-x-ray": "dist/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "dist/cli.js",
+    "dist/cli.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
     "build:web": "tsc -p tsconfig.web.json",
     "test": "tsc && node --test \"dist/test/**/*.test.js\"",
-    "check": "tsc && node dist/cli.js"
+    "check": "tsc && node dist/cli.js",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=20"
@@ -18,14 +35,22 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tejashvi09/jwt-x-ray"
+    "url": "git+https://github.com/tejashvi09/jwt-x-ray.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tejashvi09/jwt-x-ray/issues"
   },
   "keywords": [
     "jwt",
     "jws",
-    "security",
     "jose",
+    "json-web-token",
     "token",
+    "security",
+    "security-audit",
+    "decode",
+    "verify",
+    "hmac",
     "cli",
     "100-builds"
   ],

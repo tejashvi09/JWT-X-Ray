@@ -8,11 +8,18 @@
  * and browsers, so the exact same code runs on the command line and on the page.
  */
 
-import type { DecodedToken } from "./decode.js";
+import { JwtError, type DecodedToken, type JwtPayload } from "./decode.js";
 
 export interface VerifyResult {
   valid: boolean;
   reason: string;
+}
+
+export interface SignOptions {
+  /** HMAC algorithm. Defaults to HS256. */
+  alg?: "HS256" | "HS384" | "HS512";
+  /** Extra header fields merged in alongside alg and typ. */
+  header?: Record<string, unknown>;
 }
 
 const HS_HASH: Record<string, string> = {
@@ -48,6 +55,31 @@ async function hmac(alg: string, secret: string, data: string): Promise<Uint8Arr
   );
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(data));
   return new Uint8Array(signature);
+}
+
+function jsonToBase64url(value: unknown): string {
+  return bytesToBase64url(encoder.encode(JSON.stringify(value)));
+}
+
+/**
+ * Build and sign an HS256/384/512 token from a payload and secret. This is the
+ * mirror image of verifyHs: it produces exactly the token that verifyHs would
+ * accept for the same secret, so a beginner can make a real token and then watch
+ * the inspector take it apart. It is HMAC only — it never produces alg:none.
+ */
+export async function signHs(
+  payload: JwtPayload,
+  secret: string,
+  options: SignOptions = {},
+): Promise<string> {
+  const alg = options.alg ?? "HS256";
+  if (!(alg in HS_HASH)) {
+    throw new JwtError(`signHs only makes HS256/384/512 tokens, not "${alg}".`);
+  }
+  const header = { alg, typ: "JWT", ...options.header };
+  const signingInput = `${jsonToBase64url(header)}.${jsonToBase64url(payload)}`;
+  const signature = bytesToBase64url(await hmac(alg, secret, signingInput));
+  return `${signingInput}.${signature}`;
 }
 
 /** Verify an HS256/384/512 token against a candidate secret. */

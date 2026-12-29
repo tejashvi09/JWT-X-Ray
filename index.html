@@ -9,16 +9,28 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="scanlines" aria-hidden="true"></div>
 <main class="wrap">
   <header class="top">
-    <h1>JWT <span>X-ray</span></h1>
-    <p class="tag">Paste a token. See what's inside it, and what's wrong with it.</p>
-    <p class="privacy">Everything runs in your browser. The token never leaves this page.</p>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>JWT&nbsp;<span>X-ray</span></h1>
+    </div>
+    <p class="tag">Paste a token. See what's inside it — and what's wrong with it.</p>
+    <p class="privacy"><span class="dot" aria-hidden="true"></span>Everything runs in your browser. The token never leaves this page.</p>
   </header>
+
+  <section class="about">
+    <h2>What is this?</h2>
+    <p>A <strong>JWT</strong> is the <code>eyJ…</code> token an app hands your browser when you log in. It's <em>signed, not encrypted</em> — so anyone holding it can read what's inside, they just can't change it unnoticed. Paste one here to see its contents in plain English and catch the mistakes that make it unsafe: no expiry, a forgeable <code>alg:none</code>, a guessable secret, and more.</p>
+  </section>
 
   <section class="input-card">
     <label for="token">JSON Web Token</label>
-    <textarea id="token" spellcheck="false" autocomplete="off" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiO…"></textarea>
+    <div class="ta-wrap">
+      <textarea id="token" spellcheck="false" autocomplete="off" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiO…"></textarea>
+      <span class="scanbeam" aria-hidden="true"></span>
+    </div>
     <div class="samples">
       <span>Try one:</span>
       <button type="button" data-sample="none">alg:none forgery</button>
@@ -26,29 +38,105 @@
       <button type="button" data-sample="good">a healthy token</button>
       <button type="button" class="ghost" id="clear">clear</button>
     </div>
+
+    <div class="builder">
+      <p class="builder-lead"><strong>New to this?</strong> Don't go hunting for a token — build one here and watch it get taken apart.</p>
+      <div class="builder-grid">
+        <label>Name
+          <input type="text" id="b-name" value="Ada Lovelace" autocomplete="off">
+        </label>
+        <label>Role
+          <input type="text" id="b-role" value="user" autocomplete="off">
+        </label>
+        <label>Expires
+          <select id="b-exp">
+            <option value="3600">in 1 hour</option>
+            <option value="300">in 5 minutes</option>
+            <option value="-3600">already expired</option>
+            <option value="0">never</option>
+          </select>
+        </label>
+        <label>Secret
+          <input type="text" id="b-secret" value="my-secret" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <button type="button" id="b-build" class="build-btn">Build it &amp; take it apart ↓</button>
+      <p class="builder-note">Makes a real HS256 token, signed with your secret — the same kind an app hands you when you log in.</p>
+    </div>
+
+    <details class="howto">
+      <summary>Already use an app with logins? Here's where a real token hides<span class="chev" aria-hidden="true"></span></summary>
+      <div class="howto-body">
+        <p>A JWT is usually handed to your browser or app when you log in, then sent back on every request. Common places to grab a real one:</p>
+        <ol class="howto-steps">
+          <li>
+            <span class="step-n">1</span>
+            <div>
+              <strong>Browser storage</strong> — open DevTools (<kbd>F12</kbd>) → <em>Application</em> tab → <em>Local Storage</em> / <em>Session Storage</em> / <em>Cookies</em>. Look for a key like <code>token</code>, <code>access_token</code>, <code>id_token</code>, or <code>jwt</code>. If the value starts with <code>eyJ</code>, that's it.
+            </div>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <div>
+              <strong>A network request</strong> — DevTools → <em>Network</em> tab, click any API call, and read the request headers. A JWT rides along as <code>Authorization: Bearer eyJ…</code>. The login response often returns one in its JSON body too.
+            </div>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <div>
+              <strong>An OAuth / OpenID login</strong> — services like Auth0, Okta, Google or Microsoft sign-in hand back an <code>id_token</code> (and often an <code>access_token</code>). Both are JWTs you can paste here.
+            </div>
+          </li>
+          <li>
+            <span class="step-n">4</span>
+            <div>
+              <strong>Just exploring?</strong> — use the sample buttons above, or any token from your own test environment. <span class="howto-warn">Only paste tokens you're allowed to inspect</span> — a token is a live credential, treat it like a password.
+            </div>
+          </li>
+        </ol>
+        <p class="howto-note">Anything you paste stays in this browser tab — it's decoded locally and never sent anywhere.</p>
+      </div>
+    </details>
   </section>
 
   <p id="error" class="error" hidden></p>
 
   <section id="results" hidden>
+    <div class="scan-film">
+      <div class="film-legend">
+        <span class="seg-tag seg-h">Header</span>
+        <span class="seg-tag seg-p">Payload</span>
+        <span class="seg-tag seg-s">Signature</span>
+      </div>
+      <pre id="strip" class="token-colored"></pre>
+    </div>
+
+    <div class="diagnosis" id="diagnosis">
+      <div class="dx-main">
+        <span class="dx-badge" id="dx-badge"></span>
+        <p class="dx-verdict" id="dx-verdict"></p>
+      </div>
+      <div class="dx-gauge" id="dx-gauge"></div>
+    </div>
+
     <div class="grid">
-      <div class="panel">
-        <h2>Header</h2>
+      <div class="panel panel-h">
+        <h2>Header <span class="h-sub">how it's signed</span></h2>
         <pre id="header"></pre>
       </div>
-      <div class="panel">
-        <h2>Claims</h2>
+      <div class="panel panel-p">
+        <h2>Claims <span class="h-sub">what it says</span></h2>
         <div id="claims"></div>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>Findings <span id="worst" class="worst"></span></h2>
+    <div class="panel panel-dx">
+      <h2>Findings <span class="h-sub">what's wrong</span><span id="worst" class="worst"></span></h2>
       <div id="findings"></div>
     </div>
 
-    <div class="panel sig">
-      <h2>Signature</h2>
+    <div class="panel sig panel-s">
+      <h2>Signature <span class="h-sub">is it genuine?</span></h2>
       <p class="sig-help">A JWT is signed, not encrypted — anyone can read it. The signature is what proves it wasn't changed. For an HS256/384/512 token you can check it here.</p>
       <div class="sig-row">
         <input type="text" id="secret" placeholder="HMAC secret to check against" autocomplete="off" spellcheck="false">

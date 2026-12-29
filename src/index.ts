@@ -9,5 +9,5 @@ export type { ClaimReading } from "./claims.js";
 export { inspect } from "./checks.js";
 export type { Finding, Inspection, Severity } from "./checks.js";
 
-export { verifyHs, findWeakSecret, COMMON_SECRETS } from "./verify.js";
-export type { VerifyResult } from "./verify.js";
+export { verifyHs, signHs, findWeakSecret, COMMON_SECRETS } from "./verify.js";
+export type { VerifyResult, SignOptions } from "./verify.js";
